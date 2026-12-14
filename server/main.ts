@@ -1,6 +1,13 @@
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
+import { readFile } from "node:fs/promises";
 import { createServer as createHttpServer, type IncomingMessage } from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createServer } from "./server.js";
+
+// dist/server/main.js -> dist/ui/<name>/index.html (built by scripts/build-ui.mjs)
+const UI_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ui");
+const loadUi = (dir: string) => readFile(path.join(UI_DIR, dir, "index.html"), "utf-8");
 
 const PORT = Number(process.env.PORT ?? 3001);
 // Loopback only by default. Set HOST=0.0.0.0 to expose the demo on the network.
@@ -68,7 +75,7 @@ const http = createHttpServer(async (req, res) => {
     }
   }
 
-  const server = createServer();
+  const server = createServer(loadUi);
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: undefined, // stateless
     enableJsonResponse: true, // plain JSON replies instead of SSE streams

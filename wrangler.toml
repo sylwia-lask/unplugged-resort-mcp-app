@@ -1,0 +1,8 @@
+name = "unplugged-resort"
+main = "server/worker.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# The widgets are imported from dist/ui, so build them before deploying (npm run deploy does that).
+[build]
+command = "npm run build:ui"

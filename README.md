@@ -2,6 +2,9 @@
 
 > "There's nothing smart about us." · "Escape technology using AI." · "No app required. Except this one. Sorry."
 
+**Live demo:** add this URL as a custom MCP server/connector in your MCP Apps host: `https://unplugged-resort.sylwia-lask.workers.dev/mcp`
+(It is an MCP endpoint for clients, not a web page.)
+
 A fictional hotel booking app for people who are tired of technology, built with [MCP Apps](https://github.com/modelcontextprotocol/ext-apps). It exists to show how MCP Apps work. All data is fictional, nothing is stored or charged, and the server has no authentication, so run it locally or as a throwaway demo.
 
 ## What are MCP Apps?
@@ -119,7 +122,7 @@ Open http://localhost:8080, pick a tool, edit the JSON input, for example `{"nig
 
 No ChatGPT-specific metadata is used. ChatGPT implements the standard MCP Apps protocol.
 
-Hosting for free: the server is a single stateless Node process that reads `PORT`, keeps no data and needs no secrets, so any free Node host can run `npm run build && npm start`. Nothing has been deployed.
+Hosting for free: the server is a single stateless Node process that reads `PORT`, keeps no data and needs no secrets, so any free Node host can run `npm run build && npm start`. A public demo runs on Cloudflare Workers, see below.
 
 ## Example prompts
 
@@ -127,3 +130,14 @@ Hosting for free: the server is a single stateless Node process that reads `PORT
 - "Optimize my digital detox experience for three nights with a total budget of €500. Show me a detailed dashboard." (expect UNPLUGGED PRO, budget 500)
 - "I want maximum technological deprivation. Money is no object." (expect all eight services preselected)
 - "Configure a quiet weekend for me with no Wi-Fi, actual paper books and absolutely nobody talking about AI." (expect `no-wifi`, `paper-books`, `no-ai-talk`, 2 nights)
+
+## Deploy to Cloudflare Workers (free plan)
+
+```bash
+npm install
+npx wrangler login      # opens the browser, log in to your Cloudflare account
+npm run dev:worker      # optional: local test at http://127.0.0.1:8787/mcp
+npm run deploy          # builds the UIs, type-checks, publishes the Worker
+```
+
+The URL appears in the output, e.g. `https://unplugged-resort.sylwia-lask.workers.dev/mcp`. Test it with `MCP_URL=<url> npm test`.

@@ -4,10 +4,6 @@ import {
   RESOURCE_MIME_TYPE,
 } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer } from "@modelcontextprotocol/server";
-import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import {
   BASE_PRICE_PER_NIGHT,
@@ -22,8 +18,6 @@ import {
 } from "../shared/catalog.js";
 import type { BookingConfirmation } from "../shared/catalog.js";
 
-// dist/server/server.js -> dist/ui/<name>/index.html (built by scripts/build-ui.mjs)
-const UI_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ui");
 
 // ---------- UI resources: one single-file HTML per widget ----------
 const ANALOG_URI = "ui://unplugged/analog.html";
@@ -68,13 +62,16 @@ function toolError(message: string) {
   return { isError: true as const, content: [{ type: "text" as const, text: message }] };
 }
 
-export function createServer(): McpServer {
+/** Returns the single-file HTML of a widget ("analog" | "dashboard" | "custom"). Supplied by the runtime entry point. */
+export type UiLoader = (dir: string) => Promise<string>;
+
+export function createServer(loadUi: UiLoader): McpServer {
   const server = new McpServer({ name: "unplugged-resort", version: "1.0.0" });
 
   function registerUi(name: string, uri: string, dir: string) {
     registerAppResource(server, name, uri, { mimeType: RESOURCE_MIME_TYPE }, async () => {
       console.log(`[resource] read ${uri}`);
-      const html = await readFile(path.join(UI_DIR, dir, "index.html"), "utf-8");
+      const html = await loadUi(dir);
       return { contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: html }] };
     });
   }
@@ -249,7 +246,7 @@ export function createServer(): McpServer {
       if (!request.ok) return toolError(request.error);
       const quote = calculateQuote(request.value);
       const confirmation: BookingConfirmation = {
-        reference: `UNP-${randomUUID().slice(0, 8).toUpperCase()}`,
+        reference: `UNP-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
         quote,
         message: "Your escape is booked. We will not send you a push notification. (Fictional booking, nothing was charged.)",
       };

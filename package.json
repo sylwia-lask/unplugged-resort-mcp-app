@@ -7,8 +7,12 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.ui.json && tsc -p tsconfig.server.json && node scripts/build-ui.mjs",
+    "build:ui": "tsc -p tsconfig.ui.json && node scripts/build-ui.mjs",
+    "typecheck:worker": "tsc -p tsconfig.worker.json",
     "start": "node dist/server/main.js",
-    "test": "node scripts/smoke-test.mjs"
+    "test": "node scripts/smoke-test.mjs",
+    "dev:worker": "wrangler dev",
+    "deploy": "npm run build:ui && npm run typecheck:worker && wrangler deploy"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "^2.5.0",
@@ -21,7 +25,7 @@
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vite-plugin-singlefile": "^2.3.4"
+    "vite-plugin-singlefile": "^2.3.4",
+    "wrangler": "^4.173.1"
   }
 }
-

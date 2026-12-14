@@ -14,3 +14,8 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cloudflare Wrangler local state
+.wrangler/
+.dev.vars
+.dev.vars.*
