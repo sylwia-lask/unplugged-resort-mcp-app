@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UNPLUGGED Resort</title>
+  </head>
+  <body data-theme="nature" data-density="comfortable">
+    <main>
+      <header>
+        <p class="brand">UNPLUGGED</p>
+        <p class="slogan">There's nothing smart about us.</p>
+      </header>
+
+      <div id="booking">
+        <ul id="services" class="services"></ul>
+
+        <div class="row">
+          <span>Nights</span>
+          <span class="stepper">
+            <button id="nights-dec" type="button" aria-label="One night less">&minus;</button>
+            <output id="nights">2</output>
+            <button id="nights-inc" type="button" aria-label="One night more">+</button>
+          </span>
+        </div>
+
+        <div id="score-box" class="row">
+          <span>Digital Detox Score</span>
+          <strong><span id="score">0</span>/100</strong>
+        </div>
+
+        <ul id="lines" class="lines"></ul>
+        <p class="total"><span>Total</span> <strong id="total">€0</strong></p>
+        <p id="budget-note" class="note" hidden></p>
+
+        <div class="actions">
+          <button id="book" class="primary" type="button">Book my escape</button>
+          <button id="ask" type="button">Ask AI to optimize my stay</button>
+        </div>
+      </div>
+
+      <section id="confirmation" class="confirmation" hidden aria-live="polite">
+        <h2>You are booked.</h2>
+        <p>Reference <strong id="ref"></strong></p>
+        <p class="total"><span>Total</span> <strong id="confirm-total"></strong></p>
+        <p id="confirm-message"></p>
+        <button id="again" type="button">Book another escape</button>
+      </section>
+
+      <details>
+        <summary>Activity log</summary>
+        <ul id="log"></ul>
+      </details>
+
+      <footer>No app required. Except this one. Sorry.</footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

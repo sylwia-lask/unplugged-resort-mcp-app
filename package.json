@@ -1,0 +1,26 @@
+{
+  "name": "unplugged-resort",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UNPLUGGED Resort: a fictional MCP Apps booking demo",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.ui.json && tsc -p tsconfig.server.json && node scripts/build-ui.mjs",
+    "start": "node dist/server/main.js",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
+

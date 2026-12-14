@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UNPLUGGED Resort</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="brand">UNPLUGGED</p>
+        <p class="slogan">There's nothing smart about us.</p>
+      </header>
+
+      <div id="booking">
+        <section aria-labelledby="h-services">
+          <h2 id="h-services">Choose your comforts</h2>
+          <p class="hint">Each one is charged per night. Yes, for the absence of technology.</p>
+          <ul id="services" class="services"></ul>
+        </section>
+
+        <div class="split">
+        <section aria-labelledby="h-nights">
+          <h2 id="h-nights">Nights</h2>
+          <div class="stepper">
+            <button id="nights-dec" type="button" aria-label="One night less">&minus;</button>
+            <output id="nights" aria-live="polite">2</output>
+            <button id="nights-inc" type="button" aria-label="One night more">+</button>
+          </div>
+        </section>
+
+        <section class="summary" aria-live="polite">
+          <ul id="lines"></ul>
+          <p class="total"><span>Total</span> <strong id="total">€0</strong></p>
+          <p id="budget-note" class="budget" hidden></p>
+        </section>
+        </div>
+
+        <div class="actions">
+          <button id="book" class="primary" type="button">Book my escape</button>
+          <button id="ask" class="secondary" type="button">Ask AI to optimize my stay</button>
+        </div>
+      </div>
+
+      <section id="confirmation" class="confirmation" hidden aria-live="polite">
+        <h2>You are booked. Nobody will text you.</h2>
+        <p class="ref">Reference <strong id="ref"></strong></p>
+        <ul id="confirm-lines"></ul>
+        <p class="total"><span>Total</span> <strong id="confirm-total"></strong></p>
+        <p id="confirm-message"></p>
+        <button id="again" class="secondary" type="button">Book another escape</button>
+      </section>
+
+      <details class="under-the-hood">
+        <summary>Under the hood (activity log)</summary>
+        <ul id="log"></ul>
+      </details>
+
+      <footer>No app required. Except this one. Sorry.</footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
+

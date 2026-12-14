@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UNPLUGGED PRO</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>UNPLUGGED<span class="pro">PRO</span></h1>
+          <p class="subtitle">Digital Detox Intelligence Platform™</p>
+        </div>
+        <p id="status" class="status"></p>
+      </header>
+
+      <div id="booking">
+        <section class="metrics">
+          <div class="card">
+            <h2>Digital Detox Score</h2>
+            <p class="big"><span id="score">0</span><small>/100</small></p>
+            <div class="bar"><div id="score-bar"></div></div>
+          </div>
+          <div class="card">
+            <h2>Technologies Avoided</h2>
+            <p class="big"><span id="avoided">0</span><small id="avoided-of"></small></p>
+            <p class="kpi">TECHNOLOGY AVOIDANCE KPI</p>
+          </div>
+          <div class="card">
+            <h2>Projected cost</h2>
+            <p class="big"><span id="total">€0</span></p>
+            <div class="bar"><div id="budget-bar"></div></div>
+            <p id="budget-note" class="kpi"></p>
+          </div>
+        </section>
+
+        <section class="controls">
+          <label>Nights
+            <span class="nights">
+              <button id="nights-dec" type="button" aria-label="One night less">&minus;</button>
+              <output id="nights">2</output>
+              <button id="nights-inc" type="button" aria-label="One night more">+</button>
+            </span>
+          </label>
+          <label>Budget (EUR, optional)
+            <input id="budget" type="number" min="1" max="100000" step="1" placeholder="none" />
+          </label>
+          <button id="max" type="button" class="warn">Maximize technological deprivation</button>
+        </section>
+
+        <section>
+          <h2>Technology Suppression Matrix</h2>
+          <table>
+            <thead>
+              <tr><th>Suppress</th><th>Target technology</th><th>Module</th><th>€/night</th><th>Status</th></tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Cost breakdown</h2>
+          <table>
+            <tbody id="lines"></tbody>
+            <tfoot><tr><td colspan="2">TOTAL</td><td id="total2"></td></tr></tfoot>
+          </table>
+        </section>
+
+        <div class="actions">
+          <button id="book" class="primary" type="button">Execute detox</button>
+          <button id="verify" type="button">Verify quote on server</button>
+          <button id="ask" type="button">Ask AI to optimize my stay</button>
+        </div>
+        <p id="verify-result" class="kpi"></p>
+      </div>
+
+      <section id="confirmation" class="card confirmation" hidden aria-live="polite">
+        <h2>DETOX EXECUTED</h2>
+        <p class="big"><span id="ref"></span></p>
+        <table><tbody id="confirm-lines"></tbody></table>
+        <p id="confirm-message"></p>
+        <button id="again" type="button">New detox cycle</button>
+      </section>
+
+      <section>
+        <h2>Telemetry</h2>
+        <ul id="log"></ul>
+      </section>
+
+      <footer>Enterprise-grade technology avoidance. Powered by technology.</footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
