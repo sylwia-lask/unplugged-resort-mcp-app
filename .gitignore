@@ -1,2 +1,16 @@
 node_modules
 dist
+
+# env and secrets
+.env
+.env.*
+
+# logs
+*.log
+npm-debug.log*
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

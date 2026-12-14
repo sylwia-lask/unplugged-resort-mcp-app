@@ -2,6 +2,7 @@
   "name": "unplugged-resort",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "UNPLUGGED Resort: a fictional MCP Apps booking demo",
   "type": "module",
   "scripts": {
