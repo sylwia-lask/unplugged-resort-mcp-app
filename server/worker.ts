@@ -29,8 +29,13 @@ function rpcError(status: number, code: number, message: string): Response {
   return json(status, { jsonrpc: "2.0", error: { code, message }, id: null });
 }
 
+/** Cloudflare Rate Limiting binding (see wrangler.toml). Optional so the code also runs without it. */
+interface Env {
+  RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+}
+
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env = {}): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname !== "/mcp") {
       return url.pathname === "/"
@@ -38,6 +43,17 @@ export default {
         : new Response("Not found", { status: 404, headers: { "content-type": "text/plain" } });
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+    // Per-IP rate limit. Approximate and counted per Cloudflare location.
+    if (env.RATE_LIMITER) {
+      const key = request.headers.get("cf-connecting-ip") ?? "unknown";
+      const { success } = await env.RATE_LIMITER.limit({ key });
+      if (!success) {
+        const response = rpcError(429, -32000, "Too many requests, slow down");
+        response.headers.set("Retry-After", "60");
+        return response;
+      }
+    }
 
     // Bound request size: tool arguments here are tiny.
     let parsedBody: unknown;

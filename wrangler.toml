@@ -6,3 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 # The widgets are imported from dist/ui, so build them before deploying (npm run deploy does that).
 [build]
 command = "npm run build:ui"
+
+# Per-IP rate limit (approximate, counted per Cloudflare location). See server/worker.ts.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
