@@ -68,10 +68,13 @@ export function createSession(options: {
   const summary = () => describeRequest(state, state.budget);
 
   // ---------- Local state changes (no host, no server, no LLM) ----------
-  function changed(what: string) {
+  function changed(what: string, debounce = false) {
     log("local", `${what} -> ${formatEuro(quote().total)} (computed in this iframe)`);
     options.render();
-    scheduleContextSync();
+    // Toggles and night changes overwrite the model context immediately; only
+    // typed input (the budget field) waits for the debounce timer.
+    if (debounce) scheduleContextSync();
+    else void syncContext();
   }
 
   const actions = {
@@ -89,7 +92,7 @@ export function createSession(options: {
     setBudget(budget: number | undefined) {
       const v = validateBudget(budget);
       state.budget = v.ok ? v.value : undefined;
-      changed(`budget = ${state.budget ?? "none"}`);
+      changed(`budget = ${state.budget ?? "none"}`, true);
     },
     selectAll() {
       state.selectedServiceIds = [...SERVICE_IDS];
@@ -131,7 +134,8 @@ export function createSession(options: {
   app.onerror = (e) => log("error", `protocol error: ${String(e)}`);
 
   // ---------- UI -> model context (silent) ----------
-  // Debounced, and skipped when the text did not change. Replaces the previous context from this widget.
+  // Debounced only for typed input, immediate for discrete changes, and skipped when the text did
+  // not change. Replaces the previous context from this widget.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastSent = "";
   let warnedNoContext = false;
