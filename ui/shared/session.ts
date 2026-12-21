@@ -73,8 +73,12 @@ export function createSession(options: {
     options.render();
     // Toggles and night changes overwrite the model context immediately; only
     // typed input (the budget field) waits for the debounce timer.
-    if (debounce) scheduleContextSync();
-    else void syncContext();
+    if (debounce) {
+      scheduleContextSync();
+    } else {
+      cancelScheduledContextSync();
+      void syncContext();
+    }
   }
 
   const actions = {
@@ -138,26 +142,55 @@ export function createSession(options: {
   // not change. Replaces the previous context from this widget.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastSent = "";
+  let pendingContext: string | undefined;
+  let draining: Promise<void> | undefined;
   let warnedNoContext = false;
 
-  function scheduleContextSync() {
-    clearTimeout(timer);
-    timer = setTimeout(() => void syncContext(), CONTEXT_DEBOUNCE_MS);
+  function cancelScheduledContextSync() {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
   }
 
-  async function syncContext(text = `User is configuring a stay at UNPLUGGED Resort: ${summary()}.`) {
-    if (text === lastSent) return;
-    if (!app.getHostCapabilities()?.updateModelContext) {
-      if (!warnedNoContext) log("error", "host does not support updateModelContext; skipping context sync");
-      warnedNoContext = true;
-      return;
+  function scheduleContextSync() {
+    cancelScheduledContextSync();
+    timer = setTimeout(() => {
+      timer = undefined;
+      void syncContext();
+    }, CONTEXT_DEBOUNCE_MS);
+  }
+
+  // Serialize updates and always send the latest text. Updating lastSent only
+  // after the request resolves used to let a quick on/off/on toggling skip the
+  // final state while an older update was still in flight.
+  function syncContext(text = `User is configuring a stay at UNPLUGGED Resort: ${summary()}.`): Promise<void> {
+    pendingContext = text;
+    if (!draining) {
+      draining = drainContext().finally(() => {
+        draining = undefined;
+      });
     }
-    try {
-      await app.updateModelContext({ content: [{ type: "text", text }] });
-      lastSent = text;
-      log("host", `updateModelContext: "${text}" (no model response requested)`);
-    } catch (e) {
-      log("error", `updateModelContext failed: ${String(e)}`);
+    return draining;
+  }
+
+  async function drainContext(): Promise<void> {
+    while (pendingContext !== undefined) {
+      const text = pendingContext;
+      pendingContext = undefined;
+      if (text === lastSent) continue;
+      if (!app.getHostCapabilities()?.updateModelContext) {
+        if (!warnedNoContext) log("error", "host does not support updateModelContext; skipping context sync");
+        warnedNoContext = true;
+        continue;
+      }
+      try {
+        await app.updateModelContext({ content: [{ type: "text", text }] });
+        lastSent = text;
+        log("host", `updateModelContext: "${text}" (no model response requested)`);
+      } catch (e) {
+        log("error", `updateModelContext failed: ${String(e)}`);
+      }
     }
   }
 
