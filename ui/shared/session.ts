@@ -68,10 +68,17 @@ export function createSession(options: {
   const summary = () => describeRequest(state, state.budget);
 
   // ---------- Local state changes (no host, no server, no LLM) ----------
-  function changed(what: string) {
+  function changed(what: string, debounce = false) {
     log("local", `${what} -> ${formatEuro(quote().total)} (computed in this iframe)`);
     options.render();
-    scheduleContextSync();
+    // Toggles and night changes overwrite the model context immediately; only
+    // typed input (the budget field) waits for the debounce timer.
+    if (debounce) {
+      scheduleContextSync();
+    } else {
+      cancelScheduledContextSync();
+      void syncContext();
+    }
   }
 
   const actions = {
@@ -89,7 +96,7 @@ export function createSession(options: {
     setBudget(budget: number | undefined) {
       const v = validateBudget(budget);
       state.budget = v.ok ? v.value : undefined;
-      changed(`budget = ${state.budget ?? "none"}`);
+      changed(`budget = ${state.budget ?? "none"}`, true);
     },
     selectAll() {
       state.selectedServiceIds = [...SERVICE_IDS];
@@ -131,29 +138,59 @@ export function createSession(options: {
   app.onerror = (e) => log("error", `protocol error: ${String(e)}`);
 
   // ---------- UI -> model context (silent) ----------
-  // Debounced, and skipped when the text did not change. Replaces the previous context from this widget.
+  // Debounced only for typed input, immediate for discrete changes, and skipped when the text did
+  // not change. Replaces the previous context from this widget.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastSent = "";
+  let pendingContext: string | undefined;
+  let draining: Promise<void> | undefined;
   let warnedNoContext = false;
 
-  function scheduleContextSync() {
-    clearTimeout(timer);
-    timer = setTimeout(() => void syncContext(), CONTEXT_DEBOUNCE_MS);
+  function cancelScheduledContextSync() {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
   }
 
-  async function syncContext(text = `User is configuring a stay at UNPLUGGED Resort: ${summary()}.`) {
-    if (text === lastSent) return;
-    if (!app.getHostCapabilities()?.updateModelContext) {
-      if (!warnedNoContext) log("error", "host does not support updateModelContext; skipping context sync");
-      warnedNoContext = true;
-      return;
+  function scheduleContextSync() {
+    cancelScheduledContextSync();
+    timer = setTimeout(() => {
+      timer = undefined;
+      void syncContext();
+    }, CONTEXT_DEBOUNCE_MS);
+  }
+
+  // Serialize updates and always send the latest text. Updating lastSent only
+  // after the request resolves used to let a quick on/off/on toggling skip the
+  // final state while an older update was still in flight.
+  function syncContext(text = `User is configuring a stay at UNPLUGGED Resort: ${summary()}.`): Promise<void> {
+    pendingContext = text;
+    if (!draining) {
+      draining = drainContext().finally(() => {
+        draining = undefined;
+      });
     }
-    try {
-      await app.updateModelContext({ content: [{ type: "text", text }] });
-      lastSent = text;
-      log("host", `updateModelContext: "${text}" (no model response requested)`);
-    } catch (e) {
-      log("error", `updateModelContext failed: ${String(e)}`);
+    return draining;
+  }
+
+  async function drainContext(): Promise<void> {
+    while (pendingContext !== undefined) {
+      const text = pendingContext;
+      pendingContext = undefined;
+      if (text === lastSent) continue;
+      if (!app.getHostCapabilities()?.updateModelContext) {
+        if (!warnedNoContext) log("error", "host does not support updateModelContext; skipping context sync");
+        warnedNoContext = true;
+        continue;
+      }
+      try {
+        await app.updateModelContext({ content: [{ type: "text", text }] });
+        lastSent = text;
+        log("host", `updateModelContext: "${text}" (no model response requested)`);
+      } catch (e) {
+        log("error", `updateModelContext failed: ${String(e)}`);
+      }
     }
   }
 
